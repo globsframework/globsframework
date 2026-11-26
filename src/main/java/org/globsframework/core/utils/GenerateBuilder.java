@@ -220,9 +220,9 @@ public class GenerateBuilder {
         }
 
         private String suppliers(Collection<GlobType> types) {
-            return "new " + use("java.util.function.Supplier") + "[]{" +
+            return use("java.util.List") + ".of(" +
                     types.stream().map(type -> "() -> " + typeRef(type) + ".TYPE").collect(Collectors.joining(", ")) +
-                    "}";
+                    ")";
         }
 
         private String fieldClass(Field field) {

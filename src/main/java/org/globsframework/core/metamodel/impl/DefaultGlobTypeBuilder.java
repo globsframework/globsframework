@@ -330,12 +330,12 @@ public class DefaultGlobTypeBuilder implements GlobTypeBuilder {
         return this;
     }
 
-    public GlobTypeBuilder addUnionGlobField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType>[] types) {
+    public GlobTypeBuilder addUnionGlobField(String fieldName, Collection<Glob> globAnnotations, Collection<Supplier<GlobType>> types) {
         createGlobUnionField(fieldName, types, globAnnotations, null);
         return this;
     }
 
-    public GlobTypeBuilder addUnionGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType>[] types) {
+    public GlobTypeBuilder addUnionGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Collection<Supplier<GlobType>> types) {
         createGlobUnionArrayField(fieldName, types, globAnnotations, null);
         return this;
     }
@@ -365,27 +365,33 @@ public class DefaultGlobTypeBuilder implements GlobTypeBuilder {
     }
 
     GlobUnionField createGlobUnionField(String fieldName,
-                                                Supplier<GlobType>[] types,
-                                                Collection<Glob> globAnnotations, Map<Class<?>, Object> registered) {
+                                        Collection<Supplier<GlobType>> types,
+                                        Collection<Glob> globAnnotations, Map<Class<?>, Object> registered) {
         HashMap<Key, Glob> annotations = adaptAnnotation(globAnnotations);
         Glob key = annotations.get(KeyField.UNIQUE_KEY);
         if (key != null) {
             throw new RuntimeException(fieldName + " of type unionField cannot be a key");
         }
-        DefaultGlobUnionField field = factory.addGlobUnion(fieldName, types, index, annotations, registered);
+        DefaultGlobUnionField field = factory.addGlobUnion(fieldName, toArray(types), index, annotations, registered);
         index++;
         return field;
     }
 
-    GlobArrayUnionField createGlobUnionArrayField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> globAnnotations, Map<Class<?>, Object> registered) {
+    GlobArrayUnionField createGlobUnionArrayField(String fieldName, Collection<Supplier<GlobType>> types, Collection<Glob> globAnnotations, Map<Class<?>, Object> registered) {
         HashMap<Key, Glob> annotations = adaptAnnotation(globAnnotations);
         Glob key = annotations.get(KeyField.UNIQUE_KEY);
         if (key != null) {
             throw new RuntimeException(fieldName + " of type unionField cannot be a key");
         }
-        DefaultGlobUnionArrayField field = factory.addGlobArrayUnion(fieldName, types, index, annotations, registered);
+        DefaultGlobUnionArrayField field = factory.addGlobArrayUnion(fieldName, toArray(types), index, annotations, registered);
         index++;
         return field;
+    }
+
+    // the one place a Supplier<GlobType>[] is created: generic arrays can only be created raw
+    @SuppressWarnings("unchecked")
+    private static Supplier<GlobType>[] toArray(Collection<Supplier<GlobType>> types) {
+        return types.toArray(new Supplier[0]);
     }
 
     public StringField declareStringField(String fieldName, Collection<Glob> globAnnotations) {
@@ -456,11 +462,11 @@ public class DefaultGlobTypeBuilder implements GlobTypeBuilder {
         return createGlobArrayField(fieldName, globType, annotations, null);
     }
 
-    public GlobUnionField declareGlobUnionField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> annotations) {
+    public GlobUnionField declareGlobUnionField(String fieldName, Collection<Supplier<GlobType>> types, Collection<Glob> annotations) {
         return createGlobUnionField(fieldName, types, annotations, null);
     }
 
-    public GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> annotations) {
+    public GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Collection<Supplier<GlobType>> types, Collection<Glob> annotations) {
         return createGlobUnionArrayField(fieldName, types, annotations, null);
     }
 
@@ -557,12 +563,7 @@ public class DefaultGlobTypeBuilder implements GlobTypeBuilder {
     }
 
     Supplier<GlobType>[] getSupplier(Collection<GlobType> types) {
-        final Supplier[] suppliers = new Supplier[types.size()];
-        int i =0;
-        for (GlobType globType : types) {
-            suppliers[i] = () -> globType;
-        }
-        return suppliers;
+        return toArray(types.stream().<Supplier<GlobType>>map(globType -> () -> globType).toList());
     }
 
     public <T> GlobTypeBuilder register(Class<T> klass, T t) {

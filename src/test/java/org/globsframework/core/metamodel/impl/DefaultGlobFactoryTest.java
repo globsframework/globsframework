@@ -199,8 +199,8 @@ public class DefaultGlobFactoryTest {
         GlobType type = GlobTypeBuilderFactory.create("test")
                 .addGlobField("glob", java.util.Collections.emptyList(), () -> innerType)
                 .addGlobArrayField("globArray", java.util.Collections.emptyList(), () -> innerType)
-                .addUnionGlobField("union", java.util.Collections.emptyList(), new java.util.function.Supplier[]{() -> innerType})
-                .addUnionGlobArrayField("unionArray", java.util.Collections.emptyList(), new java.util.function.Supplier[]{() -> innerType})
+                .addUnionGlobField("union", java.util.Collections.emptyList(), java.util.List.of(() -> innerType))
+                .addUnionGlobArrayField("unionArray", java.util.Collections.emptyList(), java.util.List.of(() -> innerType))
                 .build();
 
         DefaultGlobFactory factory = new DefaultGlobFactory(type);

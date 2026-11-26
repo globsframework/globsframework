@@ -8,7 +8,7 @@ import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.metamodel.impl.DefaultGlobTypeBuilder;
 import org.globsframework.core.model.MutableGlob;
 
-import java.util.function.Supplier;
+import java.util.List;
 
 public class StringFieldType {
     public static final GlobType TYPE;
@@ -26,8 +26,8 @@ public class StringFieldType {
         GlobTypeBuilder typeBuilder = new DefaultGlobTypeBuilder("String");
         name = typeBuilder.declareStringField(ConstantsName.NAME);
         annotations = typeBuilder.declareGlobUnionArrayField(ConstantsName.ANNOTATIONS,
-                new Supplier[]{() -> KeyField.TYPE, () -> IsTarget.TYPE, () -> MaxSize.TYPE, () -> MultiLineText.TYPE, () -> Required.TYPE,
-                        () -> NamingField.TYPE, () -> FieldName.TYPE, () -> EnumAnnotation.TYPE});
+                List.of(() -> KeyField.TYPE, () -> IsTarget.TYPE, () -> MaxSize.TYPE, () -> MultiLineText.TYPE, () -> Required.TYPE,
+                        () -> NamingField.TYPE, () -> FieldName.TYPE, () -> EnumAnnotation.TYPE));
         TYPE = typeBuilder.build();
     }
 }

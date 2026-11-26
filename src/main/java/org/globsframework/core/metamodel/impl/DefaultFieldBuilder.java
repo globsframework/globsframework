@@ -120,11 +120,11 @@ final class DefaultFieldBuilder implements FieldBuilder {
         return typeBuilder.createGlobArrayField(name, globType, annotations, build());
     }
 
-    public GlobUnionField asGlobUnionField(Supplier<GlobType>[] types) {
+    public GlobUnionField asGlobUnionField(Collection<Supplier<GlobType>> types) {
         return typeBuilder.createGlobUnionField(name, types, annotations, build());
     }
 
-    public GlobArrayUnionField asGlobUnionArrayField(Supplier<GlobType>[] types) {
+    public GlobArrayUnionField asGlobUnionArrayField(Collection<Supplier<GlobType>> types) {
         return typeBuilder.createGlobUnionArrayField(name, types, annotations, build());
     }
 }

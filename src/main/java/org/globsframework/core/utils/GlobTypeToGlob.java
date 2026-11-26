@@ -149,10 +149,9 @@ public class GlobTypeToGlob {
                         targetTypeBuilder != null ? () -> targetTypeBuilder.build() : () -> globTypeResolver.getType(targetKey));
             } else if (type == GlobUnionFieldType.TYPE) {
                 final String[] targetTypes = field.getOrEmpty(GlobUnionFieldType.targetTypes);
-                Supplier<GlobType>[] globTypes = Arrays.stream(targetTypes).map(s -> {
-                    final GlobTypeBuilder targetTypeBuilder = onGoing.get(s);
-                    return targetTypeBuilder != null ? (Supplier) () -> targetTypeBuilder.build() : (Supplier) () -> globTypeResolver.getType(s);
-                }).toArray(Supplier[]::new);
+                List<Supplier<GlobType>> globTypes = Arrays.stream(targetTypes)
+                        .map(s -> targetTypeSupplier(onGoing, globTypeResolver, s))
+                        .toList();
                 globTypeBuilder.addUnionGlobField(field.get(GlobUnionFieldType.name),
                         Arrays.asList(field.getOrEmpty(GlobUnionFieldType.annotations)), globTypes);
             } else if (type == GlobArrayFieldType.TYPE) {
@@ -162,11 +161,10 @@ public class GlobTypeToGlob {
                         targetTypeBuilder != null ? () -> targetTypeBuilder.build() : () -> globTypeResolver.getType(targetKey));
             } else if (type == GlobUnionArrayFieldType.TYPE) {
                 final String[] targetTypes = field.getOrEmpty(GlobUnionArrayFieldType.targetTypes);
-                Supplier<GlobType>[] globTypes = Arrays.stream(targetTypes).map(s -> {
-                    final GlobTypeBuilder targetTypeBuilder = onGoing.get(s);
-                    return targetTypeBuilder != null ? (Supplier) () -> targetTypeBuilder.build() : (Supplier) () -> globTypeResolver.getType(s);
-                }).toArray(Supplier[]::new);
-                globTypeBuilder.addUnionGlobField(field.get(GlobUnionArrayFieldType.name),
+                List<Supplier<GlobType>> globTypes = Arrays.stream(targetTypes)
+                        .map(s -> targetTypeSupplier(onGoing, globTypeResolver, s))
+                        .toList();
+                globTypeBuilder.addUnionGlobArrayField(field.get(GlobUnionArrayFieldType.name),
                         Arrays.asList(field.getOrEmpty(GlobUnionArrayFieldType.annotations)), globTypes);
             } else {
                 throw new RuntimeException("Unknown type " + type.getName());
@@ -175,4 +173,9 @@ public class GlobTypeToGlob {
         return globTypeBuilder.build();
     }
 
+    private static Supplier<GlobType> targetTypeSupplier(Map<String, GlobTypeBuilder> onGoing,
+                                                         GlobTypeResolver globTypeResolver, String name) {
+        final GlobTypeBuilder targetTypeBuilder = onGoing.get(name);
+        return targetTypeBuilder != null ? targetTypeBuilder::build : () -> globTypeResolver.getType(name);
+    }
 }

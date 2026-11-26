@@ -7,7 +7,7 @@ import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.metamodel.impl.DefaultGlobTypeBuilder;
 import org.globsframework.core.model.MutableGlob;
 
-import java.util.function.Supplier;
+import java.util.List;
 
 public class LongFieldType {
     public static final GlobType TYPE;
@@ -19,7 +19,7 @@ public class LongFieldType {
     static {
         GlobTypeBuilder typeBuilder = new DefaultGlobTypeBuilder("Long");
         name = typeBuilder.declareStringField(ConstantsName.NAME);
-        annotations = typeBuilder.declareGlobUnionArrayField(ConstantsName.ANNOTATIONS, new Supplier[0]);
+        annotations = typeBuilder.declareGlobUnionArrayField(ConstantsName.ANNOTATIONS, List.of());
         TYPE = typeBuilder.build();
     }
 

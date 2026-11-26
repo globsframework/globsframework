@@ -5,6 +5,7 @@ import org.globsframework.core.metamodel.DummyObjectWithInner;
 import org.globsframework.core.metamodel.GlobType;
 import org.globsframework.core.metamodel.GlobTypeResolver;
 import org.globsframework.core.metamodel.fields.Field;
+import org.globsframework.core.metamodel.type.DataType;
 import org.globsframework.core.model.Glob;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,7 @@ public class GlobTypeToGlobTest {
         assertEquals(3, globTypes.size());
         final GlobType first = globTypes.iterator().next();
         assertEquals(7, first.getFieldCount());
-        first.getField(DummyObjectWithInner.VALUE_UNION.getName());
-        first.getField(DummyObjectWithInner.VALUES_UNION.getName());
+        assertEquals(DataType.GlobUnion, first.getField(DummyObjectWithInner.VALUE_UNION.getName()).getDataType());
+        assertEquals(DataType.GlobUnionArray, first.getField(DummyObjectWithInner.VALUES_UNION.getName()).getDataType());
     }
 }

@@ -2,6 +2,8 @@ package org.globsframework.core.metamodel;
 
 import org.globsframework.core.metamodel.fields.*;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.function.Supplier;
 
 /**
@@ -49,7 +51,24 @@ public interface FieldBuilder {
 
     <T> GlobArrayField<T> asGlobArrayField(Supplier<GlobType> globType);
 
-    GlobUnionField asGlobUnionField(Supplier<GlobType>[] types);
+    GlobUnionField asGlobUnionField(Collection<Supplier<GlobType>> types);
 
-    GlobArrayUnionField asGlobUnionArrayField(Supplier<GlobType>[] types);
+    GlobArrayUnionField asGlobUnionArrayField(Collection<Supplier<GlobType>> types);
+
+    /**
+     * @deprecated a {@code Supplier<GlobType>[]} can only be created raw, hence unchecked; use
+     * {@link #asGlobUnionField(Collection)} with {@code List.of(...)}.
+     */
+    @Deprecated
+    default GlobUnionField asGlobUnionField(Supplier<GlobType>[] types) {
+        return asGlobUnionField(Arrays.asList(types));
+    }
+
+    /**
+     * @deprecated use {@link #asGlobUnionArrayField(Collection)} with {@code List.of(...)}.
+     */
+    @Deprecated
+    default GlobArrayUnionField asGlobUnionArrayField(Supplier<GlobType>[] types) {
+        return asGlobUnionArrayField(Arrays.asList(types));
+    }
 }

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -66,7 +67,7 @@ class SetterValueCheckTest {
             BDS = builder.declareBigDecimalArrayField("bds");
             G = builder.declareGlobField("g", () -> A.TYPE);
             GA = builder.declareGlobArrayField("ga", () -> A.TYPE);
-            @SuppressWarnings("unchecked") Supplier<GlobType>[] targets = new Supplier[]{() -> A.TYPE};
+            List<Supplier<GlobType>> targets = List.of(() -> A.TYPE);
             U = builder.declareGlobUnionField("u", targets);
             UA = builder.declareGlobUnionArrayField("ua", targets);
             TYPE = builder.build();
@@ -103,8 +104,7 @@ class SetterValueCheckTest {
     void unionFieldCheckBuildsItsLazyTargetsFirst() {
         // isValidType on a fresh type, before anything has asked for the target types
         GlobTypeBuilder builder = GlobTypeBuilderFactory.create("FreshUnion");
-        @SuppressWarnings("unchecked") Supplier<GlobType>[] targets = new Supplier[]{() -> A.TYPE};
-        GlobUnionField union = builder.declareGlobUnionField("u", targets);
+        GlobUnionField union = builder.declareGlobUnionField("u", List.of(() -> A.TYPE));
         GlobType type = builder.build();
         assertDoesNotThrow(() -> type.instantiate().set(union, A.TYPE.instantiate()));
     }

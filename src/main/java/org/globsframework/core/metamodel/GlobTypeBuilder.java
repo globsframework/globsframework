@@ -51,9 +51,27 @@ public interface GlobTypeBuilder {
 
     GlobTypeBuilder addGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType> type);
 
-    GlobTypeBuilder addUnionGlobField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType>[] types);
+    GlobTypeBuilder addUnionGlobField(String fieldName, Collection<Glob> globAnnotations, Collection<Supplier<GlobType>> types);
 
-    GlobTypeBuilder addUnionGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType>[] types);
+    GlobTypeBuilder addUnionGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Collection<Supplier<GlobType>> types);
+
+    /**
+     * @deprecated a {@code Supplier<GlobType>[]} can only be created raw, hence unchecked; use
+     * {@link #addUnionGlobField(String, Collection, Collection)} with {@code List.of(...)}.
+     */
+    @Deprecated
+    default GlobTypeBuilder addUnionGlobField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType>[] types) {
+        return addUnionGlobField(fieldName, globAnnotations, Arrays.asList(types));
+    }
+
+    /**
+     * @deprecated see {@link #addUnionGlobField(String, Collection, Supplier[])}; use
+     * {@link #addUnionGlobArrayField(String, Collection, Collection)}.
+     */
+    @Deprecated
+    default GlobTypeBuilder addUnionGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType>[] types) {
+        return addUnionGlobArrayField(fieldName, globAnnotations, Arrays.asList(types));
+    }
 
     StringField declareStringField(String fieldName, Collection<Glob> annotations);
 
@@ -89,9 +107,41 @@ public interface GlobTypeBuilder {
 
     <T> GlobArrayField<T> declareGlobArrayField(String fieldName, Supplier<GlobType> globType, Collection<Glob> annotations);
 
-    GlobUnionField declareGlobUnionField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> annotations);
+    /**
+     * Declares a field whose value is one Glob of any of the given types (a tagged union): JSON writes it as
+     * an object keyed by the type name of the value.
+     * <pre>{@code
+     * SHAPE = builder.declareGlobUnionField("shape", List.of(() -> Circle.TYPE, () -> Rect.TYPE));
+     * }</pre>
+     * Read the kind back with {@code glob.get(SHAPE).getType()}. One {@code Supplier} per type, as for
+     * {@link #declareGlobField(String, Supplier, Collection)}, so that the types can reference each other
+     * whatever the order in which their classes are initialised.
+     */
+    GlobUnionField declareGlobUnionField(String fieldName, Collection<Supplier<GlobType>> types, Collection<Glob> annotations);
 
-    GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> annotations);
+    /**
+     * Declares a field whose value is an array of Globs, each of any of the given types. See
+     * {@link #declareGlobUnionField(String, Collection, Collection)}.
+     */
+    GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Collection<Supplier<GlobType>> types, Collection<Glob> annotations);
+
+    /**
+     * @deprecated a {@code Supplier<GlobType>[]} can only be created raw, hence unchecked; use
+     * {@link #declareGlobUnionField(String, Collection, Collection)} with {@code List.of(...)}.
+     */
+    @Deprecated
+    default GlobUnionField declareGlobUnionField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> annotations) {
+        return declareGlobUnionField(fieldName, Arrays.asList(types), annotations);
+    }
+
+    /**
+     * @deprecated see {@link #declareGlobUnionField(String, Supplier[], Collection)}; use
+     * {@link #declareGlobUnionArrayField(String, Collection, Collection)}.
+     */
+    @Deprecated
+    default GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Supplier<GlobType>[] types, Collection<Glob> annotations) {
+        return declareGlobUnionArrayField(fieldName, Arrays.asList(types), annotations);
+    }
 
     Field declare(String fieldName, DataType dataType, Collection<Glob> annotations);
 
@@ -225,12 +275,28 @@ public interface GlobTypeBuilder {
         return declareGlobArrayField(fieldName, globType, Arrays.asList(annotations));
     }
 
-    default GlobUnionField declareGlobUnionField(String fieldName, Supplier<GlobType>[] types, Glob... annotations) {
+    default GlobUnionField declareGlobUnionField(String fieldName, Collection<Supplier<GlobType>> types, Glob... annotations) {
         return declareGlobUnionField(fieldName, types, Arrays.asList(annotations));
     }
 
-    default GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Supplier<GlobType>[] types, Glob... annotations) {
+    default GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Collection<Supplier<GlobType>> types, Glob... annotations) {
         return declareGlobUnionArrayField(fieldName, types, Arrays.asList(annotations));
+    }
+
+    /**
+     * @deprecated use {@link #declareGlobUnionField(String, Collection, Glob...)} with {@code List.of(...)}.
+     */
+    @Deprecated
+    default GlobUnionField declareGlobUnionField(String fieldName, Supplier<GlobType>[] types, Glob... annotations) {
+        return declareGlobUnionField(fieldName, Arrays.asList(types), Arrays.asList(annotations));
+    }
+
+    /**
+     * @deprecated use {@link #declareGlobUnionArrayField(String, Collection, Glob...)} with {@code List.of(...)}.
+     */
+    @Deprecated
+    default GlobArrayUnionField declareGlobUnionArrayField(String fieldName, Supplier<GlobType>[] types, Glob... annotations) {
+        return declareGlobUnionArrayField(fieldName, Arrays.asList(types), Arrays.asList(annotations));
     }
 
     <T> GlobTypeBuilder register(Class<T> klass, T t);

@@ -8,7 +8,7 @@ import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.metamodel.impl.DefaultGlobTypeBuilder;
 import org.globsframework.core.model.MutableGlob;
 
-import java.util.function.Supplier;
+import java.util.List;
 
 public class GlobArrayFieldType {
     public static final GlobType TYPE;
@@ -23,7 +23,7 @@ public class GlobArrayFieldType {
         GlobTypeBuilder typeBuilder = new DefaultGlobTypeBuilder("GlobArray");
         name = typeBuilder.declareStringField(ConstantsName.NAME);
         targetType = typeBuilder.declareStringField(ConstantsName.TARGET_TYPE, IsTarget.INSTANCE);
-        annotations = typeBuilder.declareGlobUnionArrayField(ConstantsName.ANNOTATIONS, new Supplier[0]);
+        annotations = typeBuilder.declareGlobUnionArrayField(ConstantsName.ANNOTATIONS, List.of());
         TYPE = typeBuilder.build();
     }
 

@@ -3,7 +3,7 @@ package org.globsframework.core.metamodel;
 import org.globsframework.core.metamodel.annotations.KeyField;
 import org.globsframework.core.metamodel.fields.*;
 
-import java.util.function.Supplier;
+import java.util.List;
 
 public class DummyObjectWithInner {
 
@@ -30,9 +30,9 @@ public class DummyObjectWithInner {
         VALUE = globTypeBuilder.declareGlobField("value", () -> DummyObjectInner.TYPE);
         VALUES = globTypeBuilder.declareGlobArrayField("values", () -> DummyObjectInner.TYPE);
         VALUE_UNION = globTypeBuilder.declareGlobUnionField("valueUnion",
-                new Supplier[]{() -> DummyObjectInner.TYPE, () -> DummyObject.TYPE});
+                List.of(() -> DummyObjectInner.TYPE, () -> DummyObject.TYPE));
         VALUES_UNION = globTypeBuilder.declareGlobUnionArrayField("valuesUnion",
-                new Supplier[]{() -> DummyObjectInner.TYPE, () -> DummyObject.TYPE});
+                List.of(() -> DummyObjectInner.TYPE, () -> DummyObject.TYPE));
         STRS = globTypeBuilder.declareStringArrayField("strs");
         TYPE = globTypeBuilder.build();
     }

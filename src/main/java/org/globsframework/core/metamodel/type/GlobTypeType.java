@@ -6,7 +6,7 @@ import org.globsframework.core.metamodel.fields.GlobArrayUnionField;
 import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.metamodel.impl.DefaultGlobTypeBuilder;
 
-import java.util.function.Supplier;
+import java.util.List;
 
 public class GlobTypeType {
     public static final GlobType TYPE;
@@ -21,7 +21,7 @@ public class GlobTypeType {
         GlobTypeBuilder typeBuilder = new DefaultGlobTypeBuilder("GlobType");
         kind = typeBuilder.declareStringField("kind");
         fields = typeBuilder.declareGlobUnionArrayField("fields",
-                new Supplier[]{
+                List.of(
                         () -> BooleanFieldType.TYPE, () -> BooleanArrayFieldType.TYPE,
                         () -> StringFieldType.TYPE, () -> StringArrayFieldType.TYPE,
                         () -> DoubleFieldType.TYPE, () -> DoubleArrayFieldType.TYPE,
@@ -32,8 +32,8 @@ public class GlobTypeType {
                         () -> BigDecimalFieldType.TYPE, () -> BigDecimalArrayFieldType.TYPE,
                         () -> GlobFieldType.TYPE, () -> GlobArrayFieldType.TYPE,
                         () -> GlobUnionFieldType.TYPE, () -> GlobUnionArrayFieldType.TYPE
-                });
-        annotations = typeBuilder.declareGlobUnionArrayField("annotations", new Supplier[0]);
+                ));
+        annotations = typeBuilder.declareGlobUnionArrayField("annotations", List.of());
         TYPE = typeBuilder.build();
     }
 }

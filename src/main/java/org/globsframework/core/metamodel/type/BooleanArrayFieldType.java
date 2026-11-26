@@ -7,7 +7,7 @@ import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.metamodel.impl.DefaultGlobTypeBuilder;
 import org.globsframework.core.model.MutableGlob;
 
-import java.util.function.Supplier;
+import java.util.List;
 
 public class BooleanArrayFieldType {
     public static final GlobType TYPE;
@@ -19,7 +19,7 @@ public class BooleanArrayFieldType {
     static {
         GlobTypeBuilder typeBuilder = new DefaultGlobTypeBuilder("BooleanArray");
         name = typeBuilder.declareStringField("name");
-        annotations = typeBuilder.declareGlobUnionArrayField("annotations", new Supplier[0]);
+        annotations = typeBuilder.declareGlobUnionArrayField("annotations", List.of());
         TYPE = typeBuilder.build();
     }
 

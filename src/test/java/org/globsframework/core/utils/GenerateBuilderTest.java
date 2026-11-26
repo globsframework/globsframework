@@ -26,7 +26,6 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -242,7 +241,7 @@ public class GenerateBuilderTest {
             INNER = typeBuilder.declareGlobField("inner", () -> DummyObjectInner.TYPE);
             INNERS = typeBuilder.declareGlobArrayField("inners", () -> DummyObjectInner.TYPE);
             UNION = typeBuilder.declareGlobUnionField("union",
-                    new Supplier[]{() -> DummyObjectInner.TYPE, () -> DummyObject.TYPE});
+                    List.of(() -> DummyObjectInner.TYPE, () -> DummyObject.TYPE));
             NAME_INDEX = typeBuilder.addUniqueIndex("nameIndex", NAME);
             MULTI_INDEX = typeBuilder.addMultiFieldNotUniqueIndex("multiIndex", NAME, COUNT);
             TYPE = typeBuilder.build();
