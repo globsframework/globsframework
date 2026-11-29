@@ -10,7 +10,18 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/**
+ * Finds a {@link GlobType} by its name. Used by the readers that receive the name of a type rather than
+ * the type itself: a polymorphic JSON document ({@code _kind}), a serialized type description and the
+ * annotation types it uses, ...
+ * <p>
+ * A lambda is enough: {@code name -> name.equals("Person") ? Person.TYPE : null}, or
+ * {@code AllCoreAnnotations.MODEL::findType} for the annotations of core.
+ */
 public interface GlobTypeResolver {
+    /**
+     * @return the type with that name, or null if this resolver does not know it
+     */
     GlobType findType(String name);
 
     default Optional<GlobType> find(String name) {

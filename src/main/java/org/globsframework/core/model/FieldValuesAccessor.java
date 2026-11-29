@@ -23,18 +23,30 @@ public interface FieldValuesAccessor {
     BigDecimal[] BIG_DECIMAL_GLOB_ARRAY = new BigDecimal[0];
     String[] EMPTY_STRING_ARRAY = new String[0];
 
+    /**
+     * @return true if a value, possibly null, was set on the field. An unset field reads as null; use this
+     *         method when "absent" and "null" must be told apart (a partial update, a serializer, ...).
+     */
     boolean isSet(Field field) throws ItemNotFound;
 
     default boolean isNotSet(Field field) throws ItemNotFound {
         return !isSet(field);
     }
 
+    /**
+     * @return true if the field reads as null, whether it is unset or set to null
+     */
     boolean isNull(Field field) throws ItemNotFound;
 
     default boolean isNotNull(Field field) throws ItemNotFound {
         return !isNull(field);
     }
 
+    /**
+     * Untyped read, for code that is generic over the fields.
+     *
+     * @return the value (boxed for scalars, the array itself for array fields), or null if unset or null
+     */
     Object getValue(Field field) throws ItemNotFound;
 
     Double get(DoubleField field) throws ItemNotFound;

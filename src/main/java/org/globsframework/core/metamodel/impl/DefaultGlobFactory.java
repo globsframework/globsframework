@@ -39,15 +39,15 @@ public class DefaultGlobFactory implements GlobFactory {
     private DefaultGlobFactory.CreateType createType() {
         final int fieldCount = type.getFieldCount();
         if (fieldCount <= 32 && Size.minSize <= 32) {
-            return DefaultGlob32::new;
+            return type1 -> new DefaultGlob32(type1, fieldCount);
         }
         if (fieldCount <= 64 && Size.minSize <= 64) {
-            return DefaultGlob64::new;
+            return type1 -> new DefaultGlob64(type1, fieldCount);
         }
         if (fieldCount <= 128 && Size.minSize <= 128) {
-            return DefaultGlob128::new;
+            return type1 -> new DefaultGlob128(type1, fieldCount);
         }
-        return DefaultGlob::new;
+        return type1 -> new DefaultGlob(type1, fieldCount);
     }
 
     private GlobSetAccessor[] getSetAccessor() {

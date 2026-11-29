@@ -29,6 +29,10 @@ public class KeyBuilder implements FieldSetter<KeyBuilder> {
         return new KeyBuilder(type);
     }
 
+    /**
+     * @return the key of a type without key fields; this is how annotation types define their
+     *         {@code UNIQUE_KEY}
+     */
     public static Key newEmptyKey(GlobType type) {
         return new EmptyKey(type);
     }
@@ -45,6 +49,11 @@ public class KeyBuilder implements FieldSetter<KeyBuilder> {
         return keyBuilder;
     }
 
+    /**
+     * Builds the key of a type with a single key field.
+     *
+     * @throws InvalidParameter if the type does not have exactly one key field
+     */
     public static Key newKey(GlobType type, Object value) throws InvalidParameter {
         return newKey(SingleFieldKey.getKeyField(type), value);
     }

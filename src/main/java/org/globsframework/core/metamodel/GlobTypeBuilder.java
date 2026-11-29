@@ -12,6 +12,36 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.function.Supplier;
 
+/**
+ * Declares the fields and annotations of a {@link GlobType}; obtained from
+ * {@link GlobTypeBuilderFactory#create(String)}.
+ * <p>
+ * Two parallel families of methods add a field:
+ * <ul>
+ * <li>{@code declareXxxField(name, annotations...)} returns the typed field ({@code StringField},
+ *     {@code IntegerField}, ...), to keep in a {@code static final} field of a holder class;</li>
+ * <li>{@code addXxxField(name, annotations...)} returns the builder, for chaining when the type is built
+ *     dynamically.</li>
+ * </ul>
+ * Fields keep their declaration order ({@link Field#getIndex()}). The name of a field is also its name in
+ * JSON, its column name in SQL, and so on.
+ * <p>
+ * Annotations are Globs passed after the name, for instance {@code KeyField.ZERO} to make the field the
+ * first key field, or {@code Comment.create("...")}. See {@link Annotations}.
+ * <p>
+ * Fields holding other Globs ({@code declareGlobField}, {@code declareGlobArrayField} and the union
+ * variants) take a {@code Supplier<GlobType>}, so that two types can reference each other whatever the
+ * order in which their classes are initialised.
+ * <p>
+ * Field kinds and the Java type of their value: {@code String}, {@code Integer}, {@code Long},
+ * {@code Double}, {@code Boolean}, {@code BigDecimal}, {@code Date} ({@code LocalDate}), {@code DateTime}
+ * ({@code ZonedDateTime}), {@code Bytes} ({@code byte[]}), the arrays of each scalar kind but dates and
+ * bytes ({@code int[]}, {@code long[]}, {@code double[]}, {@code boolean[]}, {@code String[]},
+ * {@code BigDecimal[]}), {@code Glob} ({@code Glob}), {@code GlobArray} ({@code Glob[]}), and the union
+ * kinds, whose values are Globs of one of several types.
+ *
+ * @see GlobTypeBuilderFactory
+ */
 public interface GlobTypeBuilder {
     GlobTypeBuilder addAnnotation(Glob annotation);
 
@@ -301,6 +331,10 @@ public interface GlobTypeBuilder {
 
     <T> GlobTypeBuilder register(Class<T> klass, T t);
 
+    /**
+     * Completes the type and returns it. Declare every field before calling it; calling it again returns the
+     * same instance. (There is no {@code get()}.)
+     */
     GlobType build();
 
     boolean isKnown(String fieldName);

@@ -6,10 +6,37 @@ import org.globsframework.core.metamodel.type.DataType;
 import org.globsframework.core.model.FieldValuesAccessor;
 import org.globsframework.core.utils.exceptions.InvalidParameter;
 
+/**
+ * A field of a {@link GlobType}, and the key used to read or write that field on a
+ * {@link org.globsframework.core.model.Glob}.
+ * <p>
+ * {@code Field} is sealed: generic code can switch over the kinds exhaustively instead of using
+ * reflection.
+ * <pre>{@code
+ * Object converted = switch (field) {
+ *     case GlobField<?> f -> toMap((Glob) value);
+ *     case GlobArrayField<?> f -> Arrays.stream((Glob[]) value).map(this::toMap).toList();
+ *     case IntegerArrayField f -> Arrays.stream((int[]) value).boxed().toList();
+ *     case StringArrayField f -> List.of((String[]) value);
+ *     default -> value;
+ * };
+ * }</pre>
+ * Visitors are the other way to dispatch on the kind: {@link #safeAccept(FieldVisitor)} over the
+ * metamodel, and {@code glob.safeAccept(FieldValueVisitor)} over the set values of a Glob.
+ * <p>
+ * A field belongs to exactly one type ({@link #getGlobType()}); using it on a Glob of another type throws
+ * {@code InvalidParameter}. A field carries annotations ({@link Annotations#hasAnnotation}).
+ * <p>
+ * There is no {@code field.value(x)}: a {@code (field, value)} pair is a
+ * {@link org.globsframework.core.model.FieldValue}.
+ */
 public sealed interface Field extends Annotations
         permits BooleanField, IntegerField, LongField, StringField, DoubleField, BytesField, BigDecimalField, DateField, DateTimeField, GlobField, GlobUnionField,
         BooleanArrayField, IntegerArrayField, LongArrayField, StringArrayField, DoubleArrayField, BigDecimalArrayField, GlobArrayField, GlobArrayUnionField {
 
+    /**
+     * @return the name given at declaration; it is also the name used by the JSON, SQL, ... serializers
+     */
     String getName();
 
     String getFullName();

@@ -7,8 +7,8 @@ to Java annotations, but in the form of a Globs ).
 
 When working with a Glob, its associated GlobType is known, providing access to its fields. Real fields, such as
 IntegerField, IntegerArrayField, DoubleField, GlobField, UnionField, and others, can be visited using the visitor
-pattern. A Glob also retains information about whether a field has been set or not, with unset fields defaulting to null
-upon access.
+pattern or a switch pattern. A Glob also retains information about whether a field has been set or not, with unset 
+fields defaulting to null upon access.
 
 This framework enables writing generic code for serialization into XML/JSON/binary formats, database insertion,
 self-comparison, and more, without relying on introspection. By utilizing GlobType to expose field access and known
@@ -38,7 +38,7 @@ Java 21. No runtime dependency but `slf4j-api`.
 <dependency>
     <groupId>org.globsframework</groupId>
     <artifactId>globs</artifactId>
-    <version>5.12.0</version>
+    <version>5.15.0</version>
 </dependency>
 ```
 

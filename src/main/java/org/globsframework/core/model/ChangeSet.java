@@ -5,6 +5,11 @@ import org.globsframework.core.metamodel.fields.Field;
 
 import java.util.Set;
 
+/**
+ * The changes made to a {@link GlobRepository} in one operation or one change set, by key: which Globs
+ * were created ({@link #getCreated}), updated ({@link #getUpdated}) or deleted ({@link #getDeleted}), and
+ * with which values ({@link #getNewValues}, {@link #getPreviousValues}).
+ */
 public interface ChangeSet {
 
     boolean containsChanges(GlobType type);
@@ -32,6 +37,9 @@ public interface ChangeSet {
 
     int getChangeCount(GlobType type);
 
+    /**
+     * @return the keys of the Globs of that type created, updated or deleted
+     */
     Set<Key> getChanged(GlobType type);
 
     Set<Key> getCreated(GlobType type);

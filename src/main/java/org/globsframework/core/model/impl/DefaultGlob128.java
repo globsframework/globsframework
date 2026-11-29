@@ -9,8 +9,8 @@ public final class DefaultGlob128 extends AbstractDefaultGlob {
     public long set1;
     public long set2;
 
-    public DefaultGlob128(GlobType type) {
-        super(type);
+    public DefaultGlob128(GlobType type, int fieldCount) {
+        super(type, fieldCount);
     }
 
     public void setSetAt(int index) {

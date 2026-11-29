@@ -4,6 +4,13 @@ import org.globsframework.core.metamodel.GlobType;
 import org.globsframework.core.metamodel.fields.FieldValueVisitor;
 import org.globsframework.core.metamodel.fields.FieldValueVisitorWithContext;
 
+/**
+ * Identifies a Glob within its type: the type plus the values of its key fields. Keys are values:
+ * {@code equals}/{@code hashCode} compare the type and the key values.
+ * <p>
+ * Get one from a Glob with {@code glob.getKey()}, or build one with {@link KeyBuilder}:
+ * {@code KeyBuilder.newKey(Item.TYPE, "sku-1")}. Read a key value with {@code key.get(Item.SKU)}.
+ */
 public interface Key extends FieldValuesAccessor, Comparable<Key> {
     GlobType getGlobType();
 

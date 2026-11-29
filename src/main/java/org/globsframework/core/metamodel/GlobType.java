@@ -18,14 +18,37 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
+/**
+ * The schema of a family of {@link org.globsframework.core.model.Glob}s: a name, an ordered list of typed
+ * {@link Field}s, the key fields among them, and annotations.
+ * <p>
+ * A type is built once, with {@link GlobTypeBuilderFactory}, and is immutable afterwards. It is what
+ * generic code walks instead of using reflection:
+ * <pre>{@code
+ * for (Field field : glob.getType().getFields()) {
+ *     if (glob.isSet(field)) {
+ *         Object value = glob.getValue(field);
+ *         ...
+ *     }
+ * }
+ * }</pre>
+ * Instances are created with {@link #instantiate()}.
+ */
 public interface GlobType extends Annotations {
 
     String getName();
 
+    /**
+     * @return the field with that name
+     * @throws ItemNotFound if the type has no such field; use {@link #findField(String)} to get null instead
+     */
     Field getField(String name) throws ItemNotFound;
 
     <T extends Field> T getTypedField(String name) throws ItemNotFound;
 
+    /**
+     * @return the field with that name, or null if the type has none
+     */
     Field findField(String name);
 
     default Optional<Field> findOptField(String name) {
@@ -34,6 +57,9 @@ public interface GlobType extends Annotations {
 
     boolean hasField(String name);
 
+    /**
+     * @return the fields in declaration order: {@code getFields()[i].getIndex() == i}. Do not modify the array.
+     */
     Field[] getFields();
 
     Stream<Field> streamFields();
@@ -42,6 +68,10 @@ public interface GlobType extends Annotations {
 
     int getFieldCount();
 
+    /**
+     * @return the key fields (those declared with a {@code KeyField} annotation), in key order; empty if the
+     *         type has no key
+     */
     Field[] getKeyFields();
 
     Field findFieldWithAnnotation(Key key);
@@ -68,6 +98,10 @@ public interface GlobType extends Annotations {
         return (T) getGlobFactory().getSetValueAccessor(field);
     }
 
+    /**
+     * @return a new, empty Glob of this type: every field is unset (see
+     *         {@link org.globsframework.core.model.FieldValuesAccessor#isSet(Field)})
+     */
     default MutableGlob instantiate() {
         return instantiate(null);
     }

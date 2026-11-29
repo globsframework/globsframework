@@ -2,6 +2,15 @@ package org.globsframework.core.model;
 
 import org.globsframework.core.metamodel.fields.*;
 
+/**
+ * A {@code (field, value)} pair, used where an API takes a variable number of values, such as
+ * {@code GlobRepository.create(type, values...)} or {@code update(key, values...)}.
+ * <pre>{@code
+ * repository.create(Item.TYPE, FieldValue.value(Item.SKU, "a"), FieldValue.value(Item.QTY, 2));
+ * }</pre>
+ * Fields have no {@code value(...)} method: build the pair with {@link #value(Field, Object)} or the
+ * constructor.
+ */
 public class FieldValue {
     private final Field field;
     private final Object value;

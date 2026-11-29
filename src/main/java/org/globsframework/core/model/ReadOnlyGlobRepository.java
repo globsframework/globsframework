@@ -24,8 +24,16 @@ public interface ReadOnlyGlobRepository {
 
     boolean contains(GlobType type, Predicate<Glob> matcher);
 
+    /**
+     * @return the Glob with that key, or null. Do not modify the returned Glob: go through the repository's
+     *         {@code update} so that listeners are notified.
+     */
     Glob find(Key key);
 
+    /**
+     * @return the Glob with that key
+     * @throws ItemNotFound if there is none; {@link #find(Key)} returns null instead
+     */
     Glob get(Key key) throws ItemNotFound;
 
     List<Glob> getAll(GlobType... type);

@@ -5,7 +5,22 @@ import org.globsframework.core.metamodel.fields.*;
 import org.globsframework.core.utils.Utils;
 import org.globsframework.core.utils.exceptions.ItemNotFound;
 
+/**
+ * A {@link Glob} that can be modified; setters return {@code this} so they chain.
+ * <pre>{@code
+ * MutableGlob order = Order.TYPE.instantiate()
+ *         .set(Order.ID, 1L)
+ *         .set(Order.LINES, new Glob[]{line1, line2});
+ * order.set(Order.COMMENT, null);   // set, to null
+ * order.unset(Order.COMMENT);       // back to unset
+ * }</pre>
+ * Arrays are stored as given, not copied: do not modify an array after setting it. A field of another type
+ * throws {@code InvalidParameter}.
+ */
 public interface MutableGlob extends Glob, FieldSetter<MutableGlob> {
+    /**
+     * Makes the field unset again: {@code isSet(field)} becomes false and serializers skip it.
+     */
     MutableGlob unset(Field field);
 
     MutableGlob getMutable(GlobField<?> field) throws ItemNotFound;

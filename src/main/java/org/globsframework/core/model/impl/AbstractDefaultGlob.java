@@ -27,8 +27,8 @@ public abstract class AbstractDefaultGlob implements MutableGlob, FieldValues, K
     public final Object[] values;
     private int hashCode;
 
-    protected AbstractDefaultGlob(GlobType type) {
-        this(type, new Object[type.getFieldCount()]);
+    protected AbstractDefaultGlob(GlobType type, int fieldCount) {
+        this(type, new Object[fieldCount]);
     }
 
     public AbstractDefaultGlob(GlobType type, Object[] values) {

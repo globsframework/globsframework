@@ -8,8 +8,8 @@ public final class DefaultGlob32 extends AbstractDefaultGlob {
     // Field object, a getIndex() or a virtual call. Treat it as read-only from the outside.
     public int set;
 
-    public DefaultGlob32(GlobType type) {
-        super(type);
+    public DefaultGlob32(GlobType type, int fieldCount) {
+        super(type, fieldCount);
     }
 
     public void setSetAt(int index) {

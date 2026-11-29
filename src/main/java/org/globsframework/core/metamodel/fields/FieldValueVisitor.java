@@ -7,6 +7,24 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 
+/**
+ * Receives the value of each field, with one method per field kind, from
+ * {@code glob.accept(visitor)} / {@code glob.safeAccept(visitor)} — which call it for the <em>set</em>
+ * fields only, in declaration order — or from {@code field.safeAcceptValue(visitor, value)}.
+ * <p>
+ * Extend {@link AbstractFieldValueVisitor} (every method does nothing) or {@link AbstractWithErrorVisitor}
+ * (every method throws) and override what you need:
+ * <pre>{@code
+ * glob.safeAccept(new FieldValueVisitor.AbstractFieldValueVisitor() {
+ *     public void visitString(StringField field, String value) {
+ *         ...
+ *     }
+ * });
+ * }</pre>
+ * {@code accept} declares {@code throws Exception}; {@code safeAccept} wraps exceptions in a
+ * {@code RuntimeException}. The {@code WithContext} variants pass an extra argument along, which avoids a
+ * capturing lambda or an instance per call.
+ */
 public interface FieldValueVisitor {
     void visitInteger(IntegerField field, Integer value) throws Exception;
 

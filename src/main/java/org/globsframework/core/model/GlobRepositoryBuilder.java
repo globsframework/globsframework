@@ -16,6 +16,9 @@ public class GlobRepositoryBuilder {
     private final GlobIdGenerator idGenerator;
     private ExceptionHandler exceptionHanlder;
 
+    /**
+     * @return a new empty repository; it assigns ids to Globs inserted with a null single integer key
+     */
     public static GlobRepository createEmpty() {
         return init().get();
     }
