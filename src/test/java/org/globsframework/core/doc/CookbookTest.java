@@ -181,21 +181,28 @@ public class CookbookTest {
 
     @Test
     void genericCode() {
-        Glob glob = Person.TYPE.instantiate().set(Person.ID, 2).set(Person.TAGS, new String[]{"a"})
+        MutableGlob glob = Person.TYPE.instantiate().set(Person.ID, 2).set(Person.TAGS, new String[]{"a"})
                 .set(Person.ADDRESS, Address.TYPE.instantiate().set(Address.CITY, "Lyon"));
         List<String> names = new ArrayList<>();
         for (Field field : glob.getType().getFields()) {
             if (!glob.isSet(field)) continue;
             Object value = glob.getValue(field);
-            Object converted = switch (field) {
+            Object converted = value == null ? null : switch (field) {
                 case GlobField<?> f -> ((Glob) value).get(Address.CITY);
                 case GlobUnionField f -> ((Glob) value).getType().getName();
-                case StringArrayField f -> List.of((String[]) value);
+                case StringArrayField f -> Arrays.asList((String[]) value);
                 default -> value;
             };
             names.add(field.getName() + "=" + converted);
         }
         assertEquals(List.of("id=2", "tags=[a]", "address=Lyon"), names);
+
+        glob.set(Person.TAGS, null);
+        Object value = glob.getValue(Person.TAGS);
+        Object converted = value == null ? null : Arrays.asList((String[]) value);
+        assertNull(converted);
+        glob.set(Person.TAGS, new String[]{null});
+        assertEquals(Collections.singletonList(null), Arrays.asList(glob.get(Person.TAGS)));
 
         List<String> visited = new ArrayList<>();
         glob.safeAccept(new FieldValueVisitor.AbstractFieldValueVisitor() {

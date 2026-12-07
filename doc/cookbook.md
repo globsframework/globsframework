@@ -113,12 +113,13 @@ for (Field field : glob.getType().getFields()) {             // declaration orde
     if (!glob.isSet(field)) continue;
     Object value = glob.getValue(field);                     // null if set to null
     String name = field.getName();
-    Object converted = switch (field) {                      // Field is a sealed interface
+    Object converted = value == null ? null : switch (field) { // Field is a sealed interface
         case GlobField<?> f -> convert((Glob) value);
         case GlobUnionField f -> convert((Glob) value);
-        case GlobArrayField<?> f -> Arrays.stream((Glob[]) value).map(this::convert).toList();
+        case GlobArrayField<?> f -> Arrays.stream((Glob[]) value).map(g -> g == null ? null : convert(g)).toList();
+        case GlobArrayUnionField f -> Arrays.stream((Glob[]) value).map(g -> g == null ? null : convert(g)).toList();
         case IntegerArrayField f -> Arrays.stream((int[]) value).boxed().toList();
-        case StringArrayField f -> List.of((String[]) value);
+        case StringArrayField f -> Arrays.asList((String[]) value);
         default -> value;
     };
 }
@@ -172,8 +173,8 @@ KeyBuilder.newEmptyKey(TYPE)`, and add a factory `create(value)` returning `TYPE
 
 ```java
 StringField password = builder.declareStringField("password", Sensitive.UNIQUE_GLOB, Comment.create("hashed"));
-field.hasAnnotation(Sensitive.UNIQUE_KEY);                   // boolean
-Glob c = field.findAnnotation(Comment.UNIQUE_KEY);           // null if absent; getAnnotation throws
+password.hasAnnotation(Sensitive.UNIQUE_KEY);                // boolean
+Glob c = password.findAnnotation(Comment.UNIQUE_KEY);        // null if absent; getAnnotation throws
 c.get(Comment.VALUE);
 ```
 
