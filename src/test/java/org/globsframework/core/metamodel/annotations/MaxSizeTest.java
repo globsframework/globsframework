@@ -8,8 +8,7 @@ import org.globsframework.core.metamodel.fields.StringField;
 import org.globsframework.core.model.MutableGlob;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class MaxSizeTest {
 
@@ -58,6 +57,21 @@ public class MaxSizeTest {
             assertEquals(g2.get(Dummy_Level1.UNDER).get(Dummy_Level1.VALUE_2), "é");
 
         }
+    }
+
+    @Test
+    public void unsetFieldsStayUnset() {
+        MutableGlob g1 = Dummy_Level1.TYPE.instantiate()
+                .set(Dummy_Level1.VALUE_2, "12345")
+                .set(Dummy_Level1.VALUE_3, null);
+
+        MaxSize.deepInPlaceTruncate(g1);
+
+        assertEquals("123", g1.get(Dummy_Level1.VALUE_2));
+        assertFalse(g1.isSet(Dummy_Level1.VALUE_1));
+        assertFalse(g1.isSet(Dummy_Level1.UNDER));
+        assertTrue(g1.isSet(Dummy_Level1.VALUE_3));
+        assertNull(g1.get(Dummy_Level1.VALUE_3));
     }
 
     public static class Dummy_Level1 {

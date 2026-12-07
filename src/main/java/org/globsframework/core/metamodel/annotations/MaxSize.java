@@ -88,9 +88,17 @@ public class MaxSize {
         if (glob != null) {
             GlobType type = glob.getType();
             for (Field field : type.getFields()) {
+                if (!glob.isSet(field)) {
+                    // leave unset fields unset: writing null would turn them into "set to null"
+                    continue;
+                }
                 if (field instanceof StringField) {
                     StringField stringField = field.asStringField();
-                    glob.set(stringField, cut(field, glob.get(stringField)));
+                    String value = glob.get(stringField);
+                    String truncated = cut(field, value);
+                    if (truncated != value) {
+                        glob.set(stringField, truncated);
+                    }
                 } else if (field instanceof StringArrayField) {
                     String[] strings = glob.get((StringArrayField) field);
                     if (strings != null) {
@@ -102,15 +110,19 @@ public class MaxSize {
                     deepInPlaceTruncate((MutableGlob) glob.get(globField));
                 } else if (field instanceof GlobArrayField<?> globArrayField) {
                     Glob[] globs = glob.get(globArrayField);
-                    for (Glob value : globs) {
-                        deepInPlaceTruncate((MutableGlob) value);
+                    if (globs != null) {
+                        for (Glob value : globs) {
+                            deepInPlaceTruncate((MutableGlob) value);
+                        }
                     }
                 } else if (field instanceof GlobUnionField) {
                     deepInPlaceTruncate((MutableGlob) glob.get((GlobUnionField) field));
                 } else if (field instanceof GlobArrayUnionField) {
                     Glob[] globs = glob.get(((GlobArrayUnionField) field));
-                    for (Glob value : globs) {
-                        deepInPlaceTruncate((MutableGlob) value);
+                    if (globs != null) {
+                        for (Glob value : globs) {
+                            deepInPlaceTruncate((MutableGlob) value);
+                        }
                     }
                 }
             }
