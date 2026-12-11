@@ -37,8 +37,8 @@ snippet is executed by a test in the Globs repository, so they compile and run e
 - `get` on an unset field returns `null` (check `isSet` when the distinction matters), and in JSON unset
   fields are simply absent from the output. `set(arrayField, array)` stores the array as given: do not
   mutate it afterwards.
-- SQL: select something (`selectAll()` / `select(field)`) before `getQuery()`; `apply()` runs a request,
-  `UpdateBuilder.set(...)` and `CreateBuilder.set(...)`; `createTable` does nothing on an existing
+- SQL: select something (`selectAll()` / `select(field)`) before `getQuery()`; `execute()` runs a query or a
+  request (`apply()` before globs-sql 5.4.0), and both builders take `set(...)`; `createTable` does nothing on an existing
   table — use `addColumn` for missing columns.
 - HTTP: an unknown path answers 403, not 404; a 201, any non-200 status with a JSON body, or a JSON array
   response needs a type annotated `HttpGlobResponse`; `addHeader` goes on the `OperationInfo`, not on the
