@@ -33,6 +33,9 @@ import java.util.stream.Stream;
  * }
  * }</pre>
  * Instances are created with {@link #instantiate()}.
+ * <p>
+ * Executed examples (cookbook): <a href="https://raw.githubusercontent.com/globsframework/globsframework/main/doc/cookbook.md">globsframework/doc/cookbook.md</a>
+ * on GitHub — also bundled in this jar and in its {@code -sources.jar} under {@code META-INF/globs/cookbook.md}.
  */
 public interface GlobType extends Annotations {
 

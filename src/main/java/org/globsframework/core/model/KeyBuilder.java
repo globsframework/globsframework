@@ -50,13 +50,10 @@ public class KeyBuilder implements FieldSetter<KeyBuilder> {
     }
 
     /**
-     * Builds the key of a type with a single key field.
+     * Builds the key of a type from a single key .
      *
      * @throws InvalidParameter if the type does not have exactly one key field
      */
-    public static Key newKey(GlobType type, Object value) throws InvalidParameter {
-        return newKey(SingleFieldKey.getKeyField(type), value);
-    }
 
     public static Key newKey(Field field, Object value) throws InvalidParameter {
         if (field instanceof LongField && value != null) {
@@ -68,6 +65,16 @@ public class KeyBuilder implements FieldSetter<KeyBuilder> {
     public static Key newKey(Field field1, Object value1, Field field2, Object value2) throws InvalidParameter {
         return new TwoFieldKey(field1, value1, field2, value2);
     }
+
+    /**
+     * Builds the key of a type with a single key field from a GlobType.
+     *
+     * @throws InvalidParameter if the type does not have exactly one key field
+     */
+    public static Key newKey(GlobType type, Object value) throws InvalidParameter {
+        return newKey(SingleFieldKey.getKeyField(type), value);
+    }
+
 
     public static Key createFromValues(GlobType type, final Map<Field, Object> values) throws MissingInfo {
         Field[] keyFields = type.getKeyFields();

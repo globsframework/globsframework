@@ -44,6 +44,15 @@ Java 21. No runtime dependency but `slf4j-api`.
 
 The artifact is `globs`; the repository is `globsframework`.
 
+## Using Globs with an AI agent (AGENTS.md / CLAUDE.md)
+
+Claude Code, Codex, Cursor and most other coding agents automatically load an `AGENTS.md` (or `CLAUDE.md`)
+file at the root of the project. Copy [`doc/AGENTS.md`](doc/AGENTS.md) to your project root: it tells the
+agent to read the cookbook of each Globs module before writing any Globs code (every cookbook snippet is
+executed by a test, so it is guaranteed to compile and run), where to find the cookbooks — on GitHub, or
+inside the jars under `META-INF/globs/cookbook.md` — and lists the pitfalls most often hit. The same file
+is bundled in the `globs` jar and its `-sources.jar` under `META-INF/globs/AGENTS.md`.
+
 ## history
 
 The inspiration for GlobsFramework stems from the telecom industry's reliance on

@@ -117,6 +117,21 @@
     </distributionManagement>
 
     <build>
+        <resources>
+            <!-- doc/cookbook.md is embedded in the jar and in the -sources.jar, under META-INF/globs/,
+                 so that an AI agent reading this library's sources finds the executed examples. -->
+            <resource>
+                <directory>${basedir}/src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>${basedir}/doc</directory>
+                <targetPath>META-INF/globs</targetPath>
+                <includes>
+                    <include>cookbook.md</include>
+                    <include>AGENTS.md</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

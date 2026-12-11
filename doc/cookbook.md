@@ -59,6 +59,23 @@ public class Person {
   `declareGlobField`, `declareGlobArrayField`, and the unions below. `DateTimeField` holds a
   `ZonedDateTime`.
 - Composite key: `KeyField.ZERO`, `KeyField.ONE`, … on each key field, in key order.
+- A type that contains itself (a tree) names its own class in the `Supplier`: inside the `static` block,
+  `() -> TYPE` does not compile (`TYPE` is not assigned yet), `() -> TreeNode.TYPE` does:
+
+```java
+public class TreeNode {
+    public static final GlobType TYPE;
+    public static final StringField LABEL;
+    public static final GlobArrayField<?> CHILDREN;
+
+    static {
+        GlobTypeBuilder builder = GlobTypeBuilderFactory.create("TreeNode");
+        LABEL = builder.declareStringField("label");
+        CHILDREN = builder.declareGlobArrayField("children", () -> TreeNode.TYPE);
+        TYPE = builder.build();
+    }
+}
+```
 - `builder.addXxxField(...)` exists too: chainable, for types built at run time, but it does not hand back
   the `Field`; then use `type.getField("name").asStringField()`.
 
@@ -75,7 +92,9 @@ Glob main = drawing.get(MAIN);
 if (main.getType() == Circle.TYPE) { … }                         // the kind is the Glob's type
 ```
 
-`unionField.getTargetTypes()` lists the allowed types.
+`unionField.getTargetTypes()` lists the allowed types. Mind the names: the builder method is
+`declareGlobUnionArrayField`, the field class it returns is `GlobArrayUnionField` (there is no
+`declareGlobArrayUnionField`).
 
 ## Create, read, copy
 
@@ -106,6 +125,16 @@ key.get(Person.ID);                                          // read a key value
 key.equals(person.getKey());                                 // keys are values
 ```
 
+A composite key is built from field/value **pairs** — there is no `newKey(type, v1, v2)`:
+
+```java
+Key position = KeyBuilder.newKey(Stock.WAREHOUSE, "w1", Stock.SKU, "a");          // 2 fields (3: newKey(f1,v1,f2,v2,f3,v3))
+Key same = KeyBuilder.create(Stock.TYPE).set(Stock.WAREHOUSE, "w1").set(Stock.SKU, "a").get();   // any number
+```
+
+`type.getKeyFields()` returns the key fields in **key order** (their `KeyField` index), whatever the
+declaration order; `field.isKeyField()` and `field.getKeyIndex()` give the same per field.
+
 ## Generic code over any type (no reflection)
 
 ```java
@@ -124,6 +153,21 @@ for (Field field : glob.getType().getFields()) {             // declaration orde
     };
 }
 ```
+
+Writing through an untyped `Field` uses `setValue`: `set(field, value)` needs a typed field
+(`StringField`, …). Applying the set fields of one Glob to another (a patch), explicit nulls included:
+
+```java
+for (Field field : source.getType().getFields()) {
+    if (source.isSet(field)) {
+        target.setValue(field, source.getValue(field));       // the value may be null: still set
+    }
+}
+```
+
+`setValue` stores the value as given: an array or a nested Glob is then **shared** by the two Globs. For an
+independent copy of a whole Glob, use `glob.duplicate()` (deep: arrays and nested Globs are copied, set/unset
+state kept) and change the copy.
 
 `Field` permits exactly these kinds, with the Java type of their value — enough for an exhaustive `switch`:
 
@@ -179,6 +223,20 @@ c.get(Comment.VALUE);
 ```
 
 The same methods exist on `GlobType` for type-level annotations (`builder.addAnnotation(glob)`).
+
+Annotations are looked up by `Key`, never by Java class: there is no `hasAnnotation(Foo.class)`, no
+`getAnnotations()`. To read core's own:
+
+```java
+field.streamAnnotations()                                    // every annotation Glob of the field
+        .map(a -> a.getType().getName());
+field.findAnnotation(KeyField.UNIQUE_KEY).get(KeyField.INDEX);   // position in the key (or field.getKeyIndex())
+PRIORITY = builder.declareStringField("priority", EnumAnnotation.create(new String[]{"low", "high"}));
+Optional<String[]> allowed = EnumAnnotation.listEnums(field);    // empty when the field has no allowed values
+```
+
+`EnumAnnotation` (allowed values of a string field, seen by schema generators such as OpenAPI) is in
+`org.globsframework.core.metamodel.annotations`, with `KeyField`, `Comment`, `FieldName`, `DefaultString`….
 `AllCoreAnnotations.MODEL` lists core's annotation types, for readers that rebuild a type from a
 description (see the globs-gson cookbook).
 
@@ -202,7 +260,8 @@ List<Glob> all = repo.getAll(Item.TYPE);
   `ItemNotFound` (check with `find` first).
 - Do not modify a Glob returned by `find`: go through `update`, so that listeners are notified.
 
-Change notification:
+Change notification (`GlobRepository`, `GlobRepositoryBuilder`, `ChangeSet` and `ChangeSetListener` are all
+in `org.globsframework.core.model`, not in `core.utils`):
 
 ```java
 repo.addChangeListener(new ChangeSetListener() {
@@ -227,7 +286,14 @@ repo.addChangeListener(new ChangeSetListener() {
 
 ## Pitfalls
 
+- Packages start with `org.globsframework.core`. `Field` is `org.globsframework.core.metamodel.fields.Field`
+  (there is no `core.metamodel.Field`), and the annotations of other modules live in those modules
+  (`org.globsframework.sql.annotations.DbFieldName`, `org.globsframework.json.annotations.IsJsonContent`),
+  not in `core.metamodel.annotations`. An unused wrong import still breaks the build: leave it out.
 - `GlobTypeBuilder.build()` returns the type; there is no `get()`.
+- Annotations are `Glob`s: `KeyField.ZERO` is a `Glob`, not a `KeyField`. To choose annotations at run time,
+  collect them in a `List<Glob>` and pass `list.toArray(Glob[]::new)` to `declareXxxField(name, Glob...)`;
+  `KeyField.create(i)` gives the key annotation of index `i`.
 - Declare every field before `build()`. Reference other types through the `Supplier`
   (`() -> Other.TYPE`) so that the order of class initialisation does not matter.
 - `get` on an unset field returns `null`, not an exception: check `isSet` when the distinction matters.

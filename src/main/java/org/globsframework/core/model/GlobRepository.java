@@ -32,6 +32,9 @@ import java.util.function.Predicate;
  * repository; their changes are part of what the listeners receive.
  * <p>
  * Not thread-safe.
+ * <p>
+ * Executed examples (cookbook): <a href="https://raw.githubusercontent.com/globsframework/globsframework/main/doc/cookbook.md">globsframework/doc/cookbook.md</a>
+ * on GitHub — also bundled in this jar and in its {@code -sources.jar} under {@code META-INF/globs/cookbook.md}.
  */
 public interface GlobRepository extends ReadOnlyGlobRepository {
 

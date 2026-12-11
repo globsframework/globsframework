@@ -39,6 +39,9 @@ import java.util.function.Supplier;
  * bytes ({@code int[]}, {@code long[]}, {@code double[]}, {@code boolean[]}, {@code String[]},
  * {@code BigDecimal[]}), {@code Glob} ({@code Glob}), {@code GlobArray} ({@code Glob[]}), and the union
  * kinds, whose values are Globs of one of several types.
+ * <p>
+ * Executed examples (cookbook): <a href="https://raw.githubusercontent.com/globsframework/globsframework/main/doc/cookbook.md">globsframework/doc/cookbook.md</a>
+ * on GitHub — also bundled in this jar and in its {@code -sources.jar} under {@code META-INF/globs/cookbook.md}.
  *
  * @see GlobTypeBuilderFactory
  */

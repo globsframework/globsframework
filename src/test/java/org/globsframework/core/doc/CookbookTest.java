@@ -4,6 +4,7 @@ import org.globsframework.core.metamodel.GlobType;
 import org.globsframework.core.metamodel.GlobTypeBuilder;
 import org.globsframework.core.metamodel.GlobTypeBuilderFactory;
 import org.globsframework.core.metamodel.annotations.Comment;
+import org.globsframework.core.metamodel.annotations.EnumAnnotation;
 import org.globsframework.core.metamodel.annotations.KeyField;
 import org.globsframework.core.metamodel.fields.*;
 import org.globsframework.core.model.*;
@@ -115,6 +116,98 @@ public class CookbookTest {
             QTY = builder.declareIntegerField("qty");
             TYPE = builder.build();
         }
+    }
+
+    public static class TreeNode {
+        public static final GlobType TYPE;
+        public static final StringField LABEL;
+        public static final GlobArrayField<?> CHILDREN;
+
+        static {
+            GlobTypeBuilder builder = GlobTypeBuilderFactory.create("TreeNode");
+            LABEL = builder.declareStringField("label");
+            CHILDREN = builder.declareGlobArrayField("children", () -> TreeNode.TYPE);
+            TYPE = builder.build();
+        }
+    }
+
+    /** Key fields declared out of key order. */
+    public static class Stock {
+        public static final GlobType TYPE;
+        public static final StringField SKU;
+        public static final StringField WAREHOUSE;
+        public static final IntegerField QTY;
+
+        static {
+            GlobTypeBuilder builder = GlobTypeBuilderFactory.create("Stock");
+            SKU = builder.declareStringField("sku", KeyField.ONE);
+            WAREHOUSE = builder.declareStringField("warehouse", KeyField.ZERO);
+            QTY = builder.declareIntegerField("qty");
+            TYPE = builder.build();
+        }
+    }
+
+    @Test
+    void recursiveType() {
+        assertSame(TreeNode.TYPE, ((GlobArrayField<?>) TreeNode.CHILDREN).getTargetType());
+        Glob tree = TreeNode.TYPE.instantiate().set(TreeNode.LABEL, "root")
+                .set(TreeNode.CHILDREN, new Glob[]{TreeNode.TYPE.instantiate().set(TreeNode.LABEL, "leaf")});
+        assertEquals("leaf", tree.get(TreeNode.CHILDREN)[0].get(TreeNode.LABEL));
+    }
+
+    @Test
+    void compositeKeys() {
+        Key position = KeyBuilder.newKey(Stock.WAREHOUSE, "w1", Stock.SKU, "a");
+        Key same = KeyBuilder.create(Stock.TYPE).set(Stock.WAREHOUSE, "w1").set(Stock.SKU, "a").get();
+        assertEquals(position, same);
+        assertEquals(position, Stock.TYPE.instantiate().set(Stock.SKU, "a").set(Stock.WAREHOUSE, "w1").set(Stock.QTY, 3).getKey());
+        assertArrayEquals(new Field[]{Stock.WAREHOUSE, Stock.SKU}, Stock.TYPE.getKeyFields());   // key order
+        assertEquals(0, Stock.WAREHOUSE.getKeyIndex());
+        assertTrue(Stock.SKU.isKeyField());
+        assertFalse(Stock.QTY.isKeyField());
+
+        GlobRepository repo = GlobRepositoryBuilder.createEmpty();
+        repo.create(Stock.TYPE, FieldValue.value(Stock.WAREHOUSE, "w1"), FieldValue.value(Stock.SKU, "a"), FieldValue.value(Stock.QTY, 3));
+        assertEquals(3, repo.find(position).get(Stock.QTY));
+        assertNull(repo.find(KeyBuilder.newKey(Stock.WAREHOUSE, "w2", Stock.SKU, "a")));
+    }
+
+    @Test
+    void genericCopyOfSetFields() {
+        MutableGlob source = Person.TYPE.instantiate().set(Person.ID, 1).set(Person.NAME, null).set(Person.TAGS, new String[]{"x"});
+        MutableGlob target = Person.TYPE.instantiate().set(Person.ID, 9).set(Person.NAME, "old").set(Person.BIRTH_DATE, java.time.LocalDate.of(2000, 1, 1));
+        for (Field field : source.getType().getFields()) {
+            if (source.isSet(field)) {
+                target.setValue(field, source.getValue(field));
+            }
+        }
+        assertEquals(1, target.get(Person.ID));
+        assertTrue(target.isSet(Person.NAME) && target.isNull(Person.NAME));
+        assertArrayEquals(new String[]{"x"}, target.get(Person.TAGS));
+        assertEquals(java.time.LocalDate.of(2000, 1, 1), target.get(Person.BIRTH_DATE));   // not in source: kept
+        assertSame(source.get(Person.TAGS), target.get(Person.TAGS));                          // setValue shares
+        MutableGlob copy = source.duplicate();
+        copy.get(Person.TAGS)[0] = "changed";
+        assertEquals("x", source.get(Person.TAGS)[0]);                                        // duplicate does not
+
+        List<Glob> annotations = new ArrayList<>();
+        annotations.add(KeyField.create(0));
+        GlobTypeBuilder builder = GlobTypeBuilderFactory.create("Runtime");
+        StringField key = builder.declareStringField("k", annotations.toArray(Glob[]::new));
+        builder.build();
+        assertTrue(key.isKeyField());
+    }
+
+    @Test
+    void annotationLookups() {
+        GlobTypeBuilder builder = GlobTypeBuilderFactory.create("Ticket");
+        StringField id = builder.declareStringField("id", KeyField.ZERO);
+        StringField priority = builder.declareStringField("priority", EnumAnnotation.create(new String[]{"low", "high"}));
+        builder.build();
+        assertEquals(List.of("KeyField"), id.streamAnnotations().map(a -> a.getType().getName()).toList());
+        assertEquals(0, id.findAnnotation(KeyField.UNIQUE_KEY).get(KeyField.INDEX));
+        assertArrayEquals(new String[]{"low", "high"}, EnumAnnotation.listEnums(priority).orElseThrow());
+        assertTrue(EnumAnnotation.listEnums(id).isEmpty());
     }
 
     @Test
