@@ -46,10 +46,26 @@ import java.util.function.Supplier;
  * @see GlobTypeBuilderFactory
  */
 public interface GlobTypeBuilder {
+    /**
+     * Adds an annotation to the type itself (not to a field): {@code HttpGlobResponse.UNIQUE_INSTANCE},
+     * {@code DbTableName.create("T_ORDER")}... Read it with {@code type.hasAnnotation(...)}.
+     */
     GlobTypeBuilder addAnnotation(Glob annotation);
 
+    /**
+     * Adds several annotations to the type; see {@link #addAnnotation(Glob)}.
+     */
     GlobTypeBuilder addAnnotations(Collection<Glob> annotation);
 
+    /**
+     * Adds a {@code String} field and returns the builder, for chaining. All the {@code addXxxField} methods
+     * behave the same; use them when nothing keeps the field (a type built at runtime), and read the field back
+     * with {@code type.getField(name)} once the type is built. To keep the field in a constant, use the
+     * {@code declareXxxField} counterpart, which returns it.
+     *
+     * @throws org.globsframework.core.utils.exceptions.ItemAlreadyExists if the type already has a field with
+     *         that name
+     */
     GlobTypeBuilder addStringField(String fieldName, Collection<Glob> annotations);
 
     GlobTypeBuilder addStringArrayField(String fieldName, Collection<Glob> globAnnotations);
@@ -80,6 +96,9 @@ public interface GlobTypeBuilder {
 
     GlobTypeBuilder addBytesField(String fieldName, Collection<Glob> globAnnotations);
 
+    /**
+     * Adds a field holding one Glob of {@code type}; see {@link #declareGlobField(String, Supplier, Collection)}.
+     */
     GlobTypeBuilder addGlobField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType> type);
 
     GlobTypeBuilder addGlobArrayField(String fieldName, Collection<Glob> globAnnotations, Supplier<GlobType> type);
@@ -106,6 +125,14 @@ public interface GlobTypeBuilder {
         return addUnionGlobArrayField(fieldName, globAnnotations, Arrays.asList(types));
     }
 
+    /**
+     * Declares a {@code String} field and returns it. All the {@code declareXxxField} methods behave the same:
+     * the field is appended after the ones already declared, carries the given annotations
+     * ({@code KeyField.ZERO}, {@code Comment.create("...")}...), and its name must be unique in the type.
+     *
+     * @throws org.globsframework.core.utils.exceptions.ItemAlreadyExists if the type already has a field with
+     *         that name
+     */
     StringField declareStringField(String fieldName, Collection<Glob> annotations);
 
     StringArrayField declareStringArrayField(String fieldName, Collection<Glob> globAnnotations);
@@ -136,8 +163,20 @@ public interface GlobTypeBuilder {
 
     BytesField declareBytesField(String fieldName, Collection<Glob> annotations);
 
+    /**
+     * Declares a field holding one Glob of the given type (a nested object, in JSON).
+     * <p>
+     * The type is given as a {@code Supplier}, called when the field is first used, so the target may be
+     * declared later or be the type being built. In a {@code static} block, name the class:
+     * {@code () -> TreeNode.TYPE} compiles where {@code () -> TYPE} does not ({@code TYPE} is not assigned yet).
+     * {@code <T>} is a free type parameter; declare the constant as {@code GlobField<?>}.
+     */
     <T> GlobField<T> declareGlobField(String fieldName, Supplier<GlobType> globType, Collection<Glob> annotations);
 
+    /**
+     * Declares a field holding an array of Globs of the given type ({@code Glob[]}). See
+     * {@link #declareGlobField(String, Supplier, Collection)} for the {@code Supplier}.
+     */
     <T> GlobArrayField<T> declareGlobArrayField(String fieldName, Supplier<GlobType> globType, Collection<Glob> annotations);
 
     /**
@@ -176,8 +215,22 @@ public interface GlobTypeBuilder {
         return declareGlobUnionArrayField(fieldName, Arrays.asList(types), annotations);
     }
 
+    /**
+     * Declares a field whose kind is only known at runtime (a type built from a description, from a database
+     * schema...). Cast the result, or use {@code asStringField()}... on it.
+     *
+     * @throws RuntimeException for {@code Glob}, {@code GlobArray}, {@code GlobUnion} and
+     *                          {@code GlobUnionArray}, which need their target types: use the dedicated
+     *                          methods
+     */
     Field declare(String fieldName, DataType dataType, Collection<Glob> annotations);
 
+    /**
+     * Declares in this type a copy of a field of another type: same kind, default value and annotations
+     * ({@code KeyField} included, so a key field stays a key field), under a new name. Handy to build a
+     * projection or a derived type. The new field belongs to this type; it is not interchangeable with
+     * {@code field}.
+     */
     Field declareFrom(String fieldName, Field field);
 
     default GlobTypeBuilder addStringField(String fieldName, Glob... annotations) {
@@ -332,22 +385,52 @@ public interface GlobTypeBuilder {
         return declareGlobUnionArrayField(fieldName, Arrays.asList(types), Arrays.asList(annotations));
     }
 
+    /**
+     * Attaches an arbitrary object to the type, retrieved with {@code type.getRegistered(klass)}: how a
+     * module stores a per-type service or cache without a static map (globs uses it for {@code LinkRegister}).
+     * Unlike an annotation, it is not a Glob and is not serialized. Registering twice for the same class keeps
+     * the last one.
+     */
     <T> GlobTypeBuilder register(Class<T> klass, T t);
 
     /**
-     * Completes the type and returns it. Declare every field before calling it; calling it again returns the
-     * same instance. (There is no {@code get()}.)
+     * Completes the type and returns it; calling it again returns the same instance. (There is no
+     * {@code get()}.)
+     * <p>
+     * Declare every field, annotation and index before calling it: the builder does not detect a declaration
+     * made afterwards, and the field it returns is not part of the type.
      */
     GlobType build();
 
+    /**
+     * Whether a field of that name was already declared. Only before {@link #build()}: afterwards the builder
+     * has released its fields and the call fails; ask the type ({@code type.hasField(name)}) instead.
+     */
     boolean isKnown(String fieldName);
 
+    /**
+     * Declares a unique index on one field: at most one Glob per value. Indexes are metadata: a
+     * {@code GlobRepository} uses them for {@code findByIndex}, and globs-sql creates them in the database
+     * ({@code createTable} / {@code createIndexes}).
+     *
+     * @param name the index name, unique in the type
+     */
     UniqueIndex addUniqueIndex(String name, Field field);
 
+    /**
+     * Declares a non-unique index on one field. See {@link #addUniqueIndex(String, Field)}.
+     */
     NotUniqueIndex addNotUniqueIndex(String name, Field field);
 
+    /**
+     * Declares a non-unique index on several fields, in the given order. See
+     * {@link #addUniqueIndex(String, Field)}.
+     */
     MultiFieldNotUniqueIndex addMultiFieldNotUniqueIndex(String name, Field... fields);
 
+    /**
+     * Declares a unique index on several fields together. See {@link #addUniqueIndex(String, Field)}.
+     */
     MultiFieldUniqueIndex addMultiFieldUniqueIndex(String name, Field... fields);
 
     /**

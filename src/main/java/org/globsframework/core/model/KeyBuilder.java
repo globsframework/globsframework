@@ -50,7 +50,7 @@ public class KeyBuilder implements FieldSetter<KeyBuilder> {
     }
 
     /**
-     * Builds the key of a type from a single key .
+     * Builds the key of a type from a single key.
      *
      * @throws InvalidParameter if the type does not have exactly one key field
      */

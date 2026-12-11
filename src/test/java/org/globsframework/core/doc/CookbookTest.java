@@ -17,6 +17,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
 
 /**
  * Executes the snippets and claims of {@code doc/cookbook.md}. When one of them changes, change the
@@ -85,8 +86,7 @@ public class CookbookTest {
 
         static {
             GlobTypeBuilder builder = GlobTypeBuilderFactory.create("Drawing");
-            @SuppressWarnings("unchecked")
-            Supplier<GlobType>[] kinds = new Supplier[]{() -> Circle.TYPE, () -> Rect.TYPE};
+            List<Supplier<GlobType>> kinds = List.of(() -> Circle.TYPE, () -> Rect.TYPE);
             MAIN = builder.declareGlobUnionField("main", kinds);
             SHAPES = builder.declareGlobUnionArrayField("shapes", kinds);
             TYPE = builder.build();

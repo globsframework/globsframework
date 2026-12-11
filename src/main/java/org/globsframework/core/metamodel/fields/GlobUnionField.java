@@ -12,8 +12,7 @@ import java.util.function.Function;
  * A field holding one Glob whose type is one of a fixed list: a tagged union, the "one of" of JSON schema or
  * protobuf. There is no separate tag: the kind of the value <em>is</em> the type of the Glob.
  * <pre>{@code
- * @SuppressWarnings("unchecked")
- * Supplier<GlobType>[] kinds = new Supplier[]{() -> Circle.TYPE, () -> Rect.TYPE};
+ * List<Supplier<GlobType>> kinds = List.of(() -> Circle.TYPE, () -> Rect.TYPE);
  * MAIN = builder.declareGlobUnionField("main", kinds);
  *
  * drawing.set(MAIN, Rect.TYPE.instantiate().set(Rect.WIDTH, 3.0));

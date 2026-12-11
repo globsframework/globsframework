@@ -82,8 +82,7 @@ public class TreeNode {
 ### Unions: a value of one of several types
 
 ```java
-@SuppressWarnings("unchecked")
-Supplier<GlobType>[] kinds = new Supplier[]{() -> Circle.TYPE, () -> Rect.TYPE};
+List<Supplier<GlobType>> kinds = List.of(() -> Circle.TYPE, () -> Rect.TYPE);
 MAIN = builder.declareGlobUnionField("main", kinds);             // GlobUnionField: one Glob
 SHAPES = builder.declareGlobUnionArrayField("shapes", kinds);    // GlobArrayUnionField: Glob[]
 
@@ -92,6 +91,8 @@ Glob main = drawing.get(MAIN);
 if (main.getType() == Circle.TYPE) { … }                         // the kind is the Glob's type
 ```
 
+The types are a `Collection<Supplier<GlobType>>`. The overloads taking a `Supplier<GlobType>[]` are
+deprecated: such an array can only be created raw (`new Supplier[]{…}`), hence unchecked.
 `unionField.getTargetTypes()` lists the allowed types. Mind the names: the builder method is
 `declareGlobUnionArrayField`, the field class it returns is `GlobArrayUnionField` (there is no
 `declareGlobArrayUnionField`).

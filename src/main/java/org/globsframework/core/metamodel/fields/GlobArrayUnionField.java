@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  * A field holding an array of Globs, each of which may be of any of a fixed list of types: a heterogeneous
  * list. As for {@link GlobUnionField}, the kind of each element is its Glob type.
  * <pre>{@code
- * SHAPES = builder.declareGlobUnionArrayField("shapes", kinds);   // kinds: Supplier<GlobType>[]
+ * SHAPES = builder.declareGlobUnionArrayField("shapes", kinds);   // kinds: List<Supplier<GlobType>>
  *
  * drawing.set(SHAPES, new Glob[]{circle, rect});
  * for (Glob shape : drawing.getOrEmpty(SHAPES)) {
