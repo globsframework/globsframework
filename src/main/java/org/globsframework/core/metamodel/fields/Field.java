@@ -21,6 +21,22 @@ import org.globsframework.core.utils.exceptions.InvalidParameter;
  *     default -> value;
  * };
  * }</pre>
+ * The kinds, with the Java class of their value ({@link #getValueClass()}):
+ * <table>
+ * <caption>Field kinds</caption>
+ * <tr><th>single value</th><th>value</th><th>array</th><th>value</th></tr>
+ * <tr><td>{@link BooleanField}</td><td>{@code Boolean}</td><td>{@link BooleanArrayField}</td><td>{@code boolean[]}</td></tr>
+ * <tr><td>{@link IntegerField}</td><td>{@code Integer}</td><td>{@link IntegerArrayField}</td><td>{@code int[]}</td></tr>
+ * <tr><td>{@link LongField}</td><td>{@code Long}</td><td>{@link LongArrayField}</td><td>{@code long[]}</td></tr>
+ * <tr><td>{@link DoubleField}</td><td>{@code Double}</td><td>{@link DoubleArrayField}</td><td>{@code double[]}</td></tr>
+ * <tr><td>{@link StringField}</td><td>{@code String}</td><td>{@link StringArrayField}</td><td>{@code String[]}</td></tr>
+ * <tr><td>{@link BigDecimalField}</td><td>{@code BigDecimal}</td><td>{@link BigDecimalArrayField}</td><td>{@code BigDecimal[]}</td></tr>
+ * <tr><td>{@link GlobField}</td><td>{@code Glob} of one type</td><td>{@link GlobArrayField}</td><td>{@code Glob[]}</td></tr>
+ * <tr><td>{@link GlobUnionField}</td><td>{@code Glob} of one of several types</td><td>{@link GlobArrayUnionField}</td><td>{@code Glob[]}</td></tr>
+ * <tr><td>{@link DateField}</td><td>{@code LocalDate}</td><td colspan="2" rowspan="3">no array form</td></tr>
+ * <tr><td>{@link DateTimeField}</td><td>{@code ZonedDateTime}</td></tr>
+ * <tr><td>{@link BytesField}</td><td>{@code byte[]}</td></tr>
+ * </table>
  * Visitors are the other way to dispatch on the kind: {@link #safeAccept(FieldVisitor)} over the
  * metamodel, and {@code glob.safeAccept(FieldValueVisitor)} over the set values of a Glob.
  * <p>
